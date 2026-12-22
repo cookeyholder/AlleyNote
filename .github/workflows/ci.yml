@@ -1,6 +1,5 @@
 permissions:
   contents: read
-  actions: write
 name: Continuous Integration
 
 on:
@@ -173,12 +172,3 @@ jobs:
           else
             echo "⚠️  PHPUnit 未安裝，跳過測試"
           fi
-
-      - name: Cancel other workflows on failure (audit)
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          echo "Canceling other running workflows for commit $SHA..."
-          gh run list --commit "$SHA" --status in_progress --json databaseId --jq '.[].databaseId' | grep -v "${{ github.run_id }}" | xargs -I {} gh run cancel {} || true
