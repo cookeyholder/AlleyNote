@@ -27,10 +27,12 @@ jobs:
           tools: composer
 
       - name: Install current dependencies
+        working-directory: backend
         run: composer install --no-dev --prefer-dist --no-progress --no-interaction
 
       - name: Check for security vulnerabilities
         id: security-check
+        working-directory: backend
         run: |
           echo "🔍 檢查安全漏洞..."
           if composer audit --format=json > security-audit.json; then
@@ -44,6 +46,7 @@ jobs:
 
       - name: Check for available updates
         id: update-check
+        working-directory: backend
         run: |
           echo "🔍 檢查可用更新..."
           composer outdated --format=json > outdated.json 2>/dev/null || true
@@ -69,6 +72,7 @@ jobs:
 
       - name: Update dependencies
         if: steps.security-check.outputs.has_vulnerabilities == 'true' || steps.update-check.outputs.has_updates == 'true'
+        working-directory: backend
         run: |
           echo "📦 更新相依套件..."
 
@@ -84,6 +88,7 @@ jobs:
 
       - name: Run tests
         if: steps.security-check.outputs.has_vulnerabilities == 'true' || steps.update-check.outputs.has_updates == 'true'
+        working-directory: backend
         run: |
           echo "🧪 執行測試確保更新不會破壞功能..."
           composer install --dev --prefer-dist --no-progress --no-interaction
@@ -120,8 +125,8 @@ jobs:
           echo "" >> dependency-update-report.md
           echo "## 套件更新清單" >> dependency-update-report.md
 
-          if [ -f outdated.json ] && [ -s outdated.json ]; then
-            jq -r '.installed[] | "- **\(.name)**: \(.version) → \(.latest)"' outdated.json >> dependency-update-report.md 2>/dev/null || true
+          if [ -f backend/outdated.json ] && [ -s backend/outdated.json ]; then
+            jq -r '.installed[] | "- **\(.name)**: \(.version) → \(.latest)"' backend/outdated.json >> dependency-update-report.md 2>/dev/null || true
           fi
 
           echo "" >> dependency-update-report.md
@@ -131,7 +136,8 @@ jobs:
       - name: Commit changes
         if: steps.security-check.outputs.has_vulnerabilities == 'true' || steps.update-check.outputs.has_updates == 'true'
         run: |
-          git add composer.lock dependency-update-report.md
+          rm -f backend/composer.lock.backup backend/security-audit.json backend/outdated.json
+          git add backend/composer.lock dependency-update-report.md
           git commit -m "chore(相依): 自動更新相依套件
 
           - 執行安全性掃描並修復發現的漏洞
