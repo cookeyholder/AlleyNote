@@ -112,7 +112,7 @@ jobs:
           echo "$(date '+%Y-%m-%d %H:%M:%S')" >> ../security-report.md
           echo "" >> ../security-report.md
           echo "## PHP 相依套件漏洞" >> ../security-report.md
-          composer audit --format=json | jq -r '.advisories[] | "- **\(.packageName)** (\(.affectedVersions)): \(.title)"' >> ../security-report.md || true
+          composer audit --format=json | jq -r '.advisories[][] | "- **\(.packageName)** (\(.affectedVersions)): \(.title)"' >> ../security-report.md || true
           echo "" >> ../security-report.md
           echo "## Node.js 相依套件漏洞" >> ../security-report.md
           cd ..
