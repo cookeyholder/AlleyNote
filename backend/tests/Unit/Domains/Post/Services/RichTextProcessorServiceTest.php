@@ -157,9 +157,6 @@ final class RichTextProcessorServiceTest extends UnitTestCase
     #[Test]
     public function test_processCKEditorContent移除CKEditor專屬屬性(): void
     {
-        // 已知缺陷：preprocessCKEditorContent 的空段落移除規則 '/]*>(\s|&nbsp;)*/i'
-        // 會誤刪第一個標籤的結尾 '>'，使後續淨化流程丟棄標籤內的文字。
-        // 此測試僅驗證屬性確實被移除；內容損毀問題另行以專屬測試記錄。
         $content = '<p data-cke-pa-on-click="x" contenteditable="true" spellcheck="false">編輯器內容</p>';
         /** @var array<string, string> $result */
         $result = $this->service->processCKEditorContent($content);
@@ -167,16 +164,16 @@ final class RichTextProcessorServiceTest extends UnitTestCase
         $this->assertStringNotContainsString('data-cke', $result['content']);
         $this->assertStringNotContainsString('contenteditable', $result['content']);
         $this->assertStringNotContainsString('spellcheck', $result['content']);
+        $this->assertStringContainsString('編輯器內容', $result['content']);
     }
 
     #[Test]
-    public function test_processCKEditorContent空段落規則缺陷會破壞HTML內文(): void
+    public function test_processCKEditorContent保留正常HTML內文並移除空段落(): void
     {
-        // 記錄生產碼缺陷現狀：含標籤的內容經前置處理後文字遺失
         /** @var array<string, string> $result */
-        $result = $this->service->processCKEditorContent('<p>編輯器內容</p>');
+        $result = $this->service->processCKEditorContent('<p>編輯器內容</p><p>  &nbsp; </p>');
 
-        $this->assertSame('<p></p>', $result['content']);
+        $this->assertSame('<p>編輯器內容</p>', $result['content']);
     }
 
     #[Test]

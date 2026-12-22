@@ -135,7 +135,7 @@ class RichTextProcessorService
         // 正規化換行符號
         $content = str_replace(["\r\n", "\r"], "\n", $content);
         // 移除空的段落
-        $content = preg_replace('/]*>(\s|&nbsp;)*/i', '', $content);
+        $content = preg_replace('/<p[^>]*>(?:\s|&nbsp;)*<\/p>/i', '', $content);
 
         return trim($content);
     }
